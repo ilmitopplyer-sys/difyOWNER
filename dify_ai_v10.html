@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dify AI</title>
+<style>
+:root{--bg:#090a0e;--panel:rgba(255,255,255,.075);--panel2:rgba(255,255,255,.11);--line:rgba(255,255,255,.13);--text:#f6f7fb;--muted:#9ca3b3;--accent:#8aa9ff;--shadow:0 12px 45px #0005;--fs:15px;--sheetbg:#14161d}
+[data-theme=light]{--bg:#eef1f7;--panel:rgba(255,255,255,.68);--panel2:rgba(255,255,255,.92);--line:rgba(20,30,55,.12);--text:#1b2030;--muted:#6b7280;--shadow:0 12px 45px #52608020;--sheetbg:#f4f6fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#28365a50,transparent 38%),radial-gradient(ellipse at 90% 70%,#34435b35,transparent 35%),var(--bg);color:var(--text);font:var(--fs) -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,Segoe UI,sans-serif;height:100dvh;overflow:hidden}
+button{font-family:inherit}
+svg{display:block}
+[data-i]{display:grid;place-items:center}
+[data-anim=off] *{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+[data-anim=off] #splash{display:none}
+.glass{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(25px) saturate(150%);-webkit-backdrop-filter:blur(25px) saturate(150%);box-shadow:var(--shadow)}
+
+/* ===== SPLASH ===== */
+#splash{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;animation:splashOut .7s ease 2.5s forwards;cursor:pointer}
+#splash:before,#splash:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(70px);opacity:.45;animation:float 5s ease-in-out infinite alternate}
+#splash:before{background:#5a6df0;top:-120px;left:-120px}
+#splash:after{background:#8aa9ff;bottom:-140px;right:-120px;animation-delay:-2s}
+@keyframes float{to{transform:translate(40px,30px) scale(1.15)}}
+.logowrap{position:relative;width:110px;height:110px;display:grid;place-items:center;z-index:2}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#a9c5ff;border-right-color:#7775e8;animation:spin 1.3s linear infinite}
+.ring.r2{inset:10px;border-top-color:transparent;border-left-color:#a9c5ff;border-bottom-color:#7775e8;animation-duration:1.9s;animation-direction:reverse}
+.pulse{position:absolute;inset:14px;border-radius:30px;background:#829bff;opacity:.5;filter:blur(14px);animation:pulse 1.6s ease-in-out infinite}
+.splashlogo{position:relative;width:76px;height:76px;border-radius:26px;background:linear-gradient(135deg,#a9c5ff,#6a78ed);display:grid;place-items:center;color:#12172c;font-size:42px;font-weight:850;box-shadow:0 0 45px #829bff66;animation:logoIn .9s cubic-bezier(.2,.8,.2,1) both}
+.splashname{display:flex;gap:2px;font-size:31px;font-weight:780;letter-spacing:-.5px;z-index:2}
+.splashname span{opacity:0;display:inline-block;transform:translateY(18px) scale(.8);animation:letterIn .55s cubic-bezier(.2,.9,.3,1.3) forwards}
+.splashtag{z-index:2;color:var(--muted);font-size:13px;letter-spacing:.5px;opacity:0;animation:textIn .7s ease 1.3s forwards}
+.loadbar{z-index:2;width:130px;height:4px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.loadbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#a9c5ff,#7775e8);animation:load 2.2s cubic-bezier(.4,0,.2,1) .2s forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.2}}
+@keyframes logoIn{from{opacity:0;transform:scale(.4) rotate(-25deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes letterIn{to{opacity:1;transform:none}}
+@keyframes textIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes load{to{width:100%}}
+@keyframes splashOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
+
+/* ===== HEADER / MAIN ===== */
+header{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;position:absolute;top:0;left:0;right:0;z-index:4;background:linear-gradient(var(--bg),transparent)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.4px}
+.logo{width:35px;height:35px;border-radius:12px;background:linear-gradient(135deg,#a9c5ff,#6a78ed);display:grid;place-items:center;color:#10152b;font-weight:900}
+.iconbtn{position:relative;z-index:20;touch-action:manipulation;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);display:grid;place-items:center;cursor:pointer;flex:0 0 auto;padding:0}
+.iconbtn:active{background:var(--panel2)}
+main{position:relative;z-index:1;height:100dvh;max-width:920px;margin:auto;padding:76px 16px 135px;overflow:auto;scroll-behavior:smooth}
+.welcome{text-align:center;margin:10vh auto 24px;max-width:500px}
+.welcome .spark{display:grid;place-items:center;margin-bottom:14px;color:var(--text)}
+.welcome .big{font-size:clamp(28px,6vw,42px);font-weight:780;letter-spacing:-1.5px;margin:0 0 10px}
+.welcome p{color:var(--muted);margin:0}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:570px;margin:26px auto}
+.suggest{border-radius:18px;padding:14px;text-align:left;color:var(--text);border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:transform .15s}
+.suggest:active{transform:scale(.97)}
+.suggest strong{display:flex;align-items:center;gap:8px;margin-bottom:5px}.suggest span.d{font-size:12px;color:var(--muted)}
+
+/* ===== MESSAGES ===== */
+.msg{max-width:780px;margin:18px auto;display:flex;gap:12px;align-items:flex-start;animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg.user{justify-content:flex-end}
+.col{display:flex;flex-direction:column;gap:6px;max-width:min(86%,700px);min-width:0}
+.bubble{padding:15px 17px;border-radius:22px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.user .bubble{max-width:min(86%,680px)}
+.assistant .bubble{background:var(--panel);border:1px solid var(--line);border-top-left-radius:7px}
+.user .bubble{background:var(--panel2);border:1px solid var(--line);border-top-right-radius:7px}
+.bubble pre{background:#0006;color:#e8ecff;padding:12px;border-radius:12px;overflow:auto;margin:8px 0;white-space:pre;font-size:13px}
+[data-theme=light] .bubble pre{background:#1b2030}
+.bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.bubble :not(pre)>code{background:var(--panel2);padding:2px 6px;border-radius:6px}
+.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#9bb8ff,#7775e8);color:#14192d;font-weight:800}
+.typing{color:var(--muted);font-size:13px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.45}}
+.actions{display:none;gap:6px;padding-left:4px}.actions.ready{display:flex}
+.actions button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:5px 10px;font-size:12px;cursor:pointer}
+.actions button:active{background:var(--panel2)}
+.preview{max-width:220px;max-height:160px;border-radius:12px;display:block;margin-top:8px}
+
+/* ===== COMPOSER ===== */
+.composer-wrap{position:fixed;bottom:0;left:0;right:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 25%);z-index:5}
+.composer{max-width:880px;margin:auto;border-radius:28px;padding:8px 10px;display:flex;align-items:flex-end;gap:6px}
+.textarea{flex:1;min-height:28px;max-height:150px;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:9px 4px;width:100%}
+.send{border:0;width:39px;height:39px;border-radius:50%;background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px #0002;flex:0 0 auto;padding:0}
+.send:disabled{opacity:.5}
+.attach,.mic{border:0;background:transparent;color:var(--text);width:37px;height:39px;cursor:pointer;touch-action:manipulation;flex:0 0 auto;display:grid;place-items:center;padding:0}
+.mic.rec{color:#ff4d6d;animation:blink .8s infinite}
+.hint{text-align:center;color:var(--muted);font-size:10px;margin:7px 0 0}
+.filechip{font-size:12px;color:var(--muted);margin:0 0 4px 5px;display:flex;align-items:center;gap:6px}
+.filechip:empty{display:none}
+.attachmenu{position:fixed;z-index:150;bottom:88px;left:max(16px,calc((100vw - 880px)/2));display:none;flex-direction:column;gap:2px;padding:9px;border-radius:22px;min-width:210px;background:var(--sheetbg)}
+.attachmenu.open{display:flex;animation:ddIn .18s ease}
+.attachmenu button{padding:10px 12px;border:0;border-radius:15px;background:transparent;color:var(--text);text-align:left;display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
+.attachmenu button:active{background:var(--panel2)}
+.attachmenu .ic{width:34px;height:34px;border-radius:50%;background:var(--panel2);display:grid;place-items:center}
+
+/* ===== DROPDOWN (titik tiga) ===== */
+.dd{position:fixed;top:62px;right:12px;z-index:260;min-width:225px;padding:8px;border-radius:20px;background:var(--sheetbg);border:1px solid var(--line);box-shadow:var(--shadow);display:none;flex-direction:column;gap:2px;transform-origin:top right}
+.dd.open{display:flex;animation:ddIn .18s ease}
+@keyframes ddIn{from{opacity:0;transform:scale(.92) translateY(-4px)}to{opacity:1;transform:none}}
+.dd button{display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;background:transparent;color:var(--text);border-radius:13px;font-size:14px;cursor:pointer;text-align:left}
+.dd button:active{background:var(--panel2)}
+.dd hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+
+/* ===== DRAWER ===== */
+.drawer{position:fixed;inset:0;z-index:200;display:none;background:#0007}
+.drawer.open{display:block}
+.drawer.open .side{animation:slide .28s ease}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:none}}
+.side{width:min(365px,90vw);height:100%;padding:20px 16px 30px;overflow:auto;border-radius:0 25px 25px 0;display:flex;flex-direction:column;gap:12px;background:var(--sheetbg)}
+.sidehead{display:flex;justify-content:space-between;align-items:center}
+.profile{padding:14px;border-radius:22px;display:flex;align-items:center;gap:13px}
+.avatarbig{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,#9bb8ff,#7775e8);display:grid;place-items:center;font-size:22px;color:#11182c;font-weight:800;flex:0 0 auto}
+.pinfo{flex:1;min-width:0}.pinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field{width:100%;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--text);outline:none;margin:5px 0 10px;font:inherit;font-size:14px}
+.menuitem{padding:12px 13px;border-radius:15px;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-size:14px;width:100%;display:flex;align-items:center;gap:10px}
+.menuitem:active{background:var(--panel2)}
+.small{color:var(--muted);font-size:12px}
+.sec{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin:8px 2px 0}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{padding:11px 10px;border-radius:15px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;text-align:left;font-size:13px;display:flex;gap:9px;align-items:center}
+.tool:active{background:var(--panel2);transform:scale(.97)}
+.tool .ti{color:var(--accent);flex:0 0 auto}
+.history{display:flex;flex-direction:column;gap:7px}
+.hrow{display:flex;gap:6px}
+.historyitem{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:11px;border-radius:13px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;display:flex;align-items:center;gap:6px}
+.historyitem svg{flex:0 0 auto;color:var(--accent);fill:currentColor}
+.historyitem.active{border-color:var(--accent)}
+.mini{width:38px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:13px;cursor:pointer;display:grid;place-items:center;padding:0}
+.mini.on{color:var(--accent)}.mini.on svg{fill:currentColor}
+.stats{display:flex;gap:8px}.stat{flex:1;text-align:center;padding:10px;border-radius:15px;border:1px solid var(--line);background:var(--panel)}
+.stat b{display:block;font-size:18px}
+
+/* ===== MODAL & TOAST ===== */
+#modal{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:18px;background:#0008}
+#modal.open{display:flex}
+.box{width:min(440px,100%);max-height:85dvh;overflow:auto;border-radius:26px;padding:20px;background:var(--sheetbg);animation:pop .25s ease}
+.box h3{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row .menuitem{width:auto;flex:1;justify-content:center;text-align:center}
+.primary{background:var(--accent)!important;color:#fff!important;border:0!important;font-weight:650}
+.timer{font-size:56px;font-weight:800;text-align:center;letter-spacing:-2px;margin:10px 0;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--sheetbg);border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:20px;z-index:400;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--shadow);font-size:13px;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== SHEET (Pengaturan & Tentang) ===== */
+#sheet{position:fixed;inset:0;z-index:350;display:none;align-items:flex-end;background:#0008}
+#sheet.open{display:flex}
+.sheetbox{width:100%;max-width:640px;margin:0 auto;height:92dvh;border-radius:34px 34px 0 0;background:var(--sheetbg);border:1px solid var(--line);border-bottom:0;overflow:hidden;display:flex;flex-direction:column;animation:up .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;gap:10px}
+.stitle{font-size:13px;font-weight:750;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.badge{padding:6px 13px;border-radius:20px;font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);background:var(--panel);min-width:42px;text-align:center}
+.sbody{flex:1;overflow:auto;padding:6px 16px calc(28px + env(safe-area-inset-bottom))}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:24px;padding:4px 14px;margin:8px 0 14px}
+.set{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.set:last-child{border-bottom:0}
+.set.tap{cursor:pointer}.set.tap:active{opacity:.6}
+.set .ico{width:36px;height:36px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;color:var(--accent);flex:0 0 auto}
+.set .txt{flex:1;min-width:0}
+.set .txt b{display:block;font-weight:600;font-size:14px}
+.set .txt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.set .full{flex:0 0 100%;margin:0}
+.set.danger .ico,.set.danger b{color:#ff6b81}
+.sel{padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;max-width:150px;outline:none}
+.sw{width:44px;height:26px;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:20px;position:relative;cursor:pointer;transition:.2s;flex:0 0 auto;margin:0}
+.sw:before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked{background:var(--accent)}.sw:checked:before{left:21px}
+.val{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;padding:2px}
+.swatch{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.swatch.active{outline:2px solid var(--text);outline-offset:2px}
+input[type=range]{accent-color:var(--accent)}
+.foot{text-align:center;color:var(--muted);font-size:11px;margin:6px 0 0}
+
+/* about */
+.sheetbox.about{background:radial-gradient(ellipse at 8% 6%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 48%),radial-gradient(ellipse at 100% 55%,#f472b638,transparent 50%),radial-gradient(ellipse at 15% 95%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 55%),var(--sheetbg)}
+.shead.ab{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:16px 16px 6px}
+.shead.ab .ttl{text-align:center}
+.shead.ab .ttl b{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px}
+.shead.ab .ttl span{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.gcard{border:1px solid var(--line);border-radius:30px;background:linear-gradient(155deg,var(--panel2),var(--panel));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow);margin:12px 0}
+.aboutcard{padding:30px 20px 24px;text-align:center}
+.aiconwrap{position:relative;width:132px;height:132px;margin:0 auto 14px;display:grid;place-items:center}
+.aiconwrap:before{content:"";position:absolute;inset:-8px;border-radius:44px;background:color-mix(in srgb,var(--accent) 35%,transparent);filter:blur(22px);animation:pulse 3s ease-in-out infinite}
+.aiconwrap:after{content:"";position:absolute;inset:0;border-radius:40px;border:1px solid var(--line);background:var(--panel)}
+.aicon{position:relative;z-index:1;width:100px;height:100px;border-radius:32px;background:linear-gradient(145deg,#8b5cf6,#5b5bf0 55%,#4338ca);display:grid;place-items:center;box-shadow:inset 0 2px 0 #ffffff55,0 12px 30px #5b5bf055}
+.aname{font-size:40px;font-weight:850;letter-spacing:-1.4px;line-height:1.1}
+.vpill{display:inline-flex;align-items:center;gap:8px;margin:12px 0 14px;padding:7px 18px;border-radius:20px;border:1px solid var(--line);background:var(--panel2);color:var(--accent);font-weight:700;font-size:15px}
+.vpill i{width:9px;height:9px;border-radius:50%;background:#22c55e;display:block;box-shadow:0 0 8px #22c55e}
+.adesc{margin:0;font-size:15px;line-height:1.65;color:var(--text);opacity:.82}
+.fhead{display:flex;align-items:center;gap:12px;padding:18px 18px 12px;font-weight:750;font-size:18px;border-bottom:1px solid var(--line)}
+.fhead .ft-ico{width:34px;height:34px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;color:var(--accent)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;padding:0 14px 6px}
+.ft{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ft:last-child{border-bottom:0;grid-column:1/-1;justify-self:center;width:50%;min-width:200px}
+.ft .tile{width:50px;height:50px;border-radius:17px;flex:0 0 auto;display:grid;place-items:center;box-shadow:0 6px 16px #0002,inset 0 1px 0 #ffffff44}
+.ft b{display:block;font-size:15.5px;font-weight:700;line-height:1.25}
+.ft small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+.t1{background:linear-gradient(145deg,#c4b5fd55,#8b5cf655);color:#7c3aed}
+.t2{background:linear-gradient(145deg,#93c5fd55,#60a5fa55);color:#3b82f6}
+.t3{background:linear-gradient(145deg,#f9a8d455,#f472b655);color:#ec4899}
+.t4{background:linear-gradient(145deg,#a5b4fc55,#818cf855);color:#6366f1}
+.t5{background:linear-gradient(145deg,#86efac55,#34d39955);color:#10b981}
+.irows{padding:4px 16px}
+.irow{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.irow:last-child{border-bottom:0}
+.irow .ii{width:36px;height:36px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;flex:0 0 auto;color:var(--accent)}
+.irow .il{flex:1;color:var(--muted);font-size:15px}
+.irow .iv{font-weight:700;font-size:14.5px;text-align:right;overflow-wrap:anywhere;max-width:68%}
+.irow .il{white-space:nowrap}
+.afoot{text-align:center;color:var(--muted);font-size:12.5px;margin:14px 0 4px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.afoot svg{color:#ec4899;fill:#ec4899}
+@media(max-width:480px){.bubble{padding:13px}.welcome{margin-top:8vh}.suggest{padding:12px}}
+.shead.cl{display:grid;grid-template-columns:auto 1fr 44px;align-items:center;gap:8px;padding:16px 16px 6px}
+.shead.cl .ttl{text-align:center}.shead.cl .ttl b{display:block;font-size:21px;font-weight:800;letter-spacing:-.3px}
+.shead.cl .ttl{min-width:0}.shead.cl .ttl span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backpill{display:flex;align-items:center;gap:4px;height:44px;padding:0 15px 0 9px;border-radius:22px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:650;font-size:15px;cursor:pointer}
+.apphead{display:flex;align-items:center;gap:12px;padding:14px}
+.apphead .aicon{width:60px;height:60px;border-radius:20px;flex:0 0 auto}.apphead .aicon svg{width:34px;height:34px}
+.apphead h4{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}
+.apphead .sub{color:var(--muted);font-size:14px;margin:2px 0 7px}
+.mini-pill{white-space:nowrap;display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:14px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-weight:650;font-size:13px}
+.mini-pill i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:block}
+.vcount{margin-left:auto;display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:18px;border:1px solid var(--line);background:var(--panel2);color:var(--accent);flex:0 0 auto}
+.vcount b{display:block;font-size:14px;color:var(--text);white-space:nowrap}.vcount small{color:var(--muted);font-size:11.5px}.vcount svg{width:22px;height:22px}
+.tl{position:relative;margin-top:16px}
+.tl:before{content:"";position:absolute;left:24px;top:24px;bottom:40px;width:2px;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 22%,transparent));border-radius:2px}
+.tli{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;margin-bottom:14px;position:relative}
+.node{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--sheetbg);color:var(--accent);box-shadow:var(--shadow);position:relative;z-index:1}
+.node.cur{background:linear-gradient(145deg,#8b5cf6,#5b5bf0);color:#fff;border:0}
+.vcard{margin:0;border-radius:26px;overflow:hidden}
+.vtop{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.vbig{font-size:28px;font-weight:850;letter-spacing:-1px;color:#fff;padding:2px 14px;border-radius:18px;background:linear-gradient(145deg,#8b5cf6,#5b5bf0);box-shadow:0 8px 20px #5b5bf055}
+.vchip{font-size:19px;font-weight:800;padding:3px 13px;border-radius:14px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.vmeta{flex:1;min-width:0}
+.badge-ok{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:10px;background:#22c55e26;color:#16a34a;font-weight:650;font-size:13px}
+.vdate{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13.5px;margin-top:6px;white-space:nowrap}.vrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.newtag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:650;font-size:13px;flex:0 0 auto}
+.vchev{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;transition:.2s;flex:0 0 auto}
+.vcard.closed .vchev{transform:rotate(-90deg)}
+.vbody{padding:0 14px 12px;border-top:1px solid var(--line)}
+.vcard.closed .vbody{display:none}
+.vlead{font-weight:650;font-size:15px;margin:12px 0 4px}
+.chg{display:flex;gap:12px;padding:8px 0;align-items:flex-start}
+.chg .ct{width:40px;height:40px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center}
+.chg.n .ct{background:#8b5cf624;color:#7c3aed}.chg.b .ct{background:#f472b624;color:#ec4899}.chg.p .ct{background:#60a5fa24;color:#3b82f6}
+.chg b{display:block;font-size:15px}.chg small{display:block;color:var(--muted);font-size:13.5px;line-height:1.4;margin-top:1px}
+.vfoot{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;padding:10px 14px;border-top:1px solid var(--line)}
+.vfoot span{display:flex;align-items:center;gap:6px}
+.uptodate{margin:6px auto 0;text-align:center;padding:12px 18px;border-radius:24px;border:1px solid var(--line);background:var(--panel2);max-width:340px}
+.uptodate b{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-size:16px}
+.uptodate b svg{fill:currentColor}
+.uptodate small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.mic.rec{box-shadow:0 0 0 6px #ff4d6d33;border-radius:50%}
+</style></head><body>
+
+<div id="splash">
+  <div class="logowrap"><div class="ring"></div><div class="ring r2"></div><div class="pulse"></div><div class="splashlogo">D</div></div>
+  <div class="splashname" id="splashname"></div>
+  <div class="splashtag">Asisten pintarmu, siap membantu</div>
+  <div class="loadbar"><i></i></div>
+</div>
+
+<header>
+  <button class="iconbtn" id="menu" aria-label="Menu"><span data-i="menu"></span></button>
+  <div class="brand"><div class="logo">D</div><span>Dify AI</span></div>
+  <button class="iconbtn" id="dots" aria-label="Opsi"><span data-i="dots"></span></button>
+</header>
+
+<div class="dd" id="dd">
+  <button id="ddset"><span data-i="settings" data-s="18"></span>Pengaturan</button>
+  <button id="ddtheme"><span data-i="sun" data-s="18"></span>Ganti tema</button>
+  <button id="ddnew"><span data-i="plus" data-s="18"></span>Chat baru</button>
+  <button id="ddlog"><span data-i="history" data-s="18"></span>Riwayat update</button>
+  <hr>
+  <button id="ddabout"><span data-i="info" data-s="18"></span>Tentang</button>
+</div>
+
+<main id="chat"></main>
+
+<div class="composer-wrap"><div class="composer glass">
+  <button class="attach" id="add" title="Lampirkan"><span data-i="plus" data-s="24"></span></button>
+  <div style="flex:1;min-width:0"><div class="filechip" id="filechip"></div><textarea class="textarea" id="input" rows="1" placeholder="Tanya Dify AI..."></textarea></div>
+  <button class="mic" id="mic" title="Bicara"><span data-i="mic" data-s="22"></span></button>
+  <button class="send" id="send" title="Kirim"><span data-i="up" data-s="20"></span></button>
+</div><div class="hint">AI bisa membuat kesalahan. Periksa informasi penting.</div></div>
+
+<div class="attachmenu glass" id="attachmenu">
+  <button id="camera"><span class="ic"><span data-i="camera" data-s="17"></span></span>Kamera</button>
+  <button id="photo"><span class="ic"><span data-i="image" data-s="17"></span></span>Foto</button>
+  <button id="file"><span class="ic"><span data-i="paperclip" data-s="17"></span></span>File</button>
+</div>
+<input type="file" id="photos" hidden multiple accept="image/*"><input type="file" id="caminput" hidden accept="image/*" capture="environment"><input type="file" id="files" hidden multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip">
+
+<div class="drawer" id="drawer"><aside class="side glass">
+  <div class="sidehead"><strong>Menu</strong><button class="iconbtn" id="close"><span data-i="x"></span></button></div>
+
+  <div class="profile glass">
+    <div class="avatarbig" id="bigavatar">P</div>
+    <div class="pinfo"><b id="pname">Pengguna</b><span class="small" id="today"></span></div>
+    <button class="iconbtn" id="editprofile" title="Edit profil"><span data-i="edit" data-s="17"></span></button>
+  </div>
+
+  <div class="stats"><div class="stat"><b id="stChats">0</b><span class="small">Chat</span></div><div class="stat"><b id="stMsgs">0</b><span class="small">Pesan</span></div></div>
+
+  <button class="menuitem primary" id="newchat"><span data-i="plus" data-s="18"></span>Chat baru</button>
+
+  <div class="sec">Alat cepat</div>
+  <div class="tools" id="tools"></div>
+
+  <div class="sec">Riwayat chat</div>
+  <input class="field" id="search" placeholder="Cari riwayat..." style="margin:0">
+  <div class="history" id="history"></div>
+
+  <button class="menuitem" id="opensettings" style="margin-top:8px"><span data-i="settings" data-s="18"></span>Pengaturan</button>
+</aside></div>
+
+<div id="sheet"><div class="sheetbox" id="sheetbox"></div></div>
+<div id="modal"><div class="box glass" id="modalbox"></div></div>
+<div id="toast"></div>
+
+<script>
+const API='https://apiii-xrina.my.id/ai/gemini2.5-pro';
+/* ====== Info aplikasi (edit di sini untuk halaman Tentang) ====== */
+const APP={name:'Dify AI',version:'10.0',channel:'Stabil',build:'20 Desember 2026',
+ desc:'Dify AI adalah asisten AI dengan glass interface yang dirancang untuk membantu kamu dalam chat pintar, alat cepat, dan produktivitas sehari-hari. Nikmati pengalaman berdiskusi yang natural, input suara yang mudah, riwayat tersimpan aman secara lokal, dan semua fitur dapat digunakan tanpa perlu login.',
+ features:[['msg','t1','Chat Pintar','Percakapan AI yang cepat & natural'],['zap','t2','Alat Cepat','Akses fitur AI dalam sekejap'],['mic','t3','Input Suara','Berbicara, langsung menjadi teks'],['clock','t4','Riwayat Lokal','Tersimpan aman di perangkat'],['shield','t5','Tanpa Login','Langsung pakai, tanpa akun & tanpa ribet']],
+ dev:'Tim Dify AI',engine:'Gemini 2.5 Pro',platform:'Android \u2022 Liquid Glass UI',
+ log:[
+  {v:'10.0',date:'20 Desember 2026',tag:'Stabil',items:[
+   ['n','Fitur Baru','Halaman Riwayat Update, baca jawaban otomatis, pilihan suara pembaca, tes suara, dan kirim otomatis setelah bicara.'],
+   ['b','Perbaikan Bug','Input suara kini meminta izin mikrofon dan menampilkan alasan yang jelas saat gagal.'],
+   ['p','Peningkatan','Jawaban panjang dibacakan per kalimat dengan suara Indonesia yang dipilih otomatis.']]},
+  {v:'9.0',date:'20 Desember 2026',items:[
+   ['n','Fitur Baru','Halaman Tentang desain baru dengan kartu fitur, daftar info, dan latar kaca.'],
+   ['b','Perbaikan Bug','Teks Platform tidak lagi turun baris di layar kecil.'],
+   ['p','Peningkatan','Tampilan lebih rapi di mode gelap dan terang.']]},
+  {v:'8.0',date:'19 Desember 2026',items:[
+   ['n','Fitur Baru','Menu titik tiga, halaman Pengaturan, halaman Tentang, dan opsi emoji (mati secara bawaan).'],
+   ['b','Perbaikan Bug','Perbaikan error AbortSignal dan koneksi API gagal, ditambah koneksi cadangan lewat proxy.'],
+   ['p','Peningkatan','Mesin AI diganti ke Gemini 2.5 Pro dengan satu sesi per chat.']]},
+  {v:'7.0',date:'19 Desember 2026',items:[
+   ['n','Fitur Baru','Animasi pembuka, alat cepat, catatan, timer fokus, cari dan sematkan riwayat, input suara.'],
+   ['b','Perbaikan Bug','Warna aksen kini benar-benar mengubah warna tombol.'],
+   ['p','Peningkatan','Tombol salin, dengar, dan ulangi di tiap jawaban, plus dukungan blok kode.']]},
+  {v:'6.0',date:'Rilis awal',items:[
+   ['n','Fitur Baru','Chat AI dasar, tema gelap dan terang, profil, dan lampiran.'],
+   ['b','Perbaikan Bug','Perbaikan menu dan penggantian tema.'],
+   ['p','Peningkatan','Tampilan kaca yang ringan di HP.']]}
+ ]};
+
+/* ====== Ikon (garis, tanpa emoji) ====== */
+const ICONS={
+ menu:'<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>',
+ x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+ plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+ dots:'<circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/>',
+ moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+ mic:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>',
+ up:'<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+ camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+ paperclip:'<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+ globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+ filetext:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ hash:'<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+ code:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+ zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+ coffee:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
+ calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+ mail:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+ clip:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+ trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+ rotate:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+ info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+ copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ volume:'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+ left:'<polyline points="15 18 9 12 15 6"/>',
+ right:'<polyline points="9 18 15 12 9 6"/>',
+ user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ drop:'<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>',
+ type:'<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+ db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+ msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ spark:'<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="currentColor"/>',
+ check:'<polyline points="20 6 9 17 4 12"/>',
+ layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15 14"/>',
+ bug:'<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M19 7l-3 2M5 7l3 2M19 19l-3-2M5 19l3-2M20 13h-4M4 13h4M10 4l1 2M14 4l-1 2"/>',
+ gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',
+ chev:'<polyline points="6 9 12 15 18 9"/>',
+ phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+ bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ cpu:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
+ heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+ code2:'<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+ film:'<rect x="2" y="2" width="20" height="20" rx="2.2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>'
+};
+const ic=(n,s=20)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[n]||'')+'</svg>';
+function hydrate(root){(root||document).querySelectorAll('[data-i]').forEach(e=>{if(!e.dataset.done){e.innerHTML=ic(e.dataset.i,+e.dataset.s||20);e.dataset.done=1}})}
+
+/* ====== util ====== */
+const $=id=>document.getElementById(id);
+const chat=$('chat'),input=$('input');
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function md(t){let s=esc(t);s=s.replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>'<pre><code>'+c.replace(/\n$/,'')+'</code></pre>');return s.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+function copy(text){if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(text)}const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();document.execCommand('copy');a.remove();return Promise.resolve()}
+const isMobile=/Mobi|Android/i.test(navigator.userAgent);
+
+let attachments=[],currentId=null,busy=false;
+let history=load('dify_history',[]);
+const DEFAULTS={name:'Pengguna',color:'#8aa9ff',theme:'dark',font:15,style:'normal',context:true,emoji:false,anim:true,lang:'auto',enter:true,speed:1,vib:true,proxy:true,autoread:false,voice:'',voiceSend:false};
+let profile=Object.assign({},DEFAULTS,load('dify_profile',{}));
+const saveProfile=()=>localStorage.setItem('dify_profile',JSON.stringify(profile));
+function saveHistory(){localStorage.setItem('dify_history',JSON.stringify(history));renderHistory()}
+const closeDrawer=()=>$('drawer').classList.remove('open');
+
+const STYLES={normal:'',santai:'Jawab dengan gaya santai dan akrab, bahasa sehari-hari.',formal:'Jawab dengan gaya formal dan profesional.',ringkas:'Jawab sesingkat dan sepadat mungkin.',guru:'Jelaskan seperti guru yang sabar, langkah demi langkah, dengan contoh.'};
+const TOOLS=[
+ ['globe','Terjemahkan','Terjemahkan teks berikut ke bahasa Inggris dengan natural:\n\n'],
+ ['filetext','Ringkas teks','Ringkas teks berikut menjadi poin-poin penting:\n\n'],
+ ['edit','Perbaiki tulisan','Perbaiki tata bahasa, ejaan, dan gaya tulisan berikut tanpa mengubah maksudnya:\n\n'],
+ ['hash','Caption IG','Buatkan 5 caption Instagram yang menarik dan kreatif untuk: '],
+ ['code','Bantu coding','Bantu aku menulis kode untuk: '],
+ ['zap','Ide bisnis','Berikan 5 ide bisnis kecil yang realistis dengan modal terbatas di bidang: '],
+ ['coffee','Resep masak','Berikan resep praktis dan mudah dari bahan-bahan ini: '],
+ ['calendar','Rencana belajar','Buatkan rencana belajar 7 hari yang terstruktur untuk topik: '],
+ ['mail','Tulis email','Tuliskan email profesional yang sopan untuk keperluan: '],
+ ['help','Jelaskan simpel','Jelaskan dengan bahasa sederhana seperti untuk anak SMP: ']
+];
+
+/* ====== splash ====== */
+'Dify AI'.split('').forEach((c,i)=>{const s=document.createElement('span');s.textContent=c===' '?'\u00A0':c;s.style.animationDelay=(.5+i*.1)+'s';$('splashname').append(s)});
+const killSplash=()=>{const s=$('splash');if(s)s.remove()};
+$('splash').onclick=()=>{$('splash').style.animation='splashOut .4s ease forwards';setTimeout(killSplash,420)};
+setTimeout(killSplash,3300);
+
+/* ====== tema / profil ====== */
+function setTheme(v){document.documentElement.dataset.theme=v==='light'?'light':(v==='system'&&matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');const t=$('ddtheme').querySelector('[data-i]');if(t){t.innerHTML=ic(document.documentElement.dataset.theme==='light'?'moon':'sun',18)}}
+function applyAccent(){document.documentElement.style.setProperty('--accent',profile.color);$('bigavatar').style.background='linear-gradient(135deg,'+profile.color+',#7775e8)'}
+function applyFont(){document.documentElement.style.setProperty('--fs',profile.font+'px')}
+function applyAnim(){document.documentElement.dataset.anim=profile.anim?'on':'off'}
+function refreshProfileUI(){$('bigavatar').textContent=(profile.name[0]||'D').toUpperCase();$('pname').textContent=profile.name;const g=$('greeting');if(g)g.textContent=greet()+', '+profile.name+(profile.emoji?' \u{1F44B}':'')}
+function applyAll(){hydrate();setTheme(profile.theme);applyAccent();applyFont();applyAnim();refreshProfileUI()}
+$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function toggleTheme(){profile.theme=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(profile.theme);saveProfile()}
+if(matchMedia('(prefers-color-scheme:light)').addEventListener)matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>{if(profile.theme==='system')setTheme('system')});
+
+/* ====== dropdown titik tiga ====== */
+const closeDD=()=>$('dd').classList.remove('open');
+$('dots').addEventListener('click',e=>{e.stopPropagation();$('dd').classList.toggle('open')});
+document.addEventListener('click',e=>{if(!$('dd').contains(e.target))closeDD()});
+$('ddset').onclick=()=>{closeDD();openSheet('settings')};
+$('ddabout').onclick=()=>{closeDD();openSheet('about')};
+$('ddlog').onclick=()=>{closeDD();openSheet('changelog')};
+$('ddtheme').onclick=()=>{closeDD();toggleTheme()};
+$('ddnew').onclick=()=>{closeDD();newChat()};
+
+/* ====== drawer ====== */
+$('menu').addEventListener('click',e=>{e.stopPropagation();renderHistory();$('drawer').classList.add('open')});
+$('close').onclick=closeDrawer;$('drawer').onclick=e=>{if(e.target===$('drawer'))closeDrawer()};
+function newChat(){currentId=null;attachments=[];updateChip();input.value='';input.style.height='auto';renderWelcome();closeDrawer();renderHistory()}
+$('newchat').onclick=newChat;
+$('editprofile').onclick=()=>{closeDrawer();openSheet('settings')};
+$('opensettings').onclick=()=>{closeDrawer();openSheet('settings')};
+TOOLS.forEach(t=>{const b=el('button','tool','<span class="ti">'+ic(t[0],18)+'</span>'+t[1]);b.onclick=()=>{input.value=t[2];input.dispatchEvent(new Event('input'));closeDrawer();input.focus();input.setSelectionRange(input.value.length,input.value.length)};$('tools').append(b)});
+[['clip','Catatan','note'],['clock','Timer fokus','timer']].forEach(t=>{const b=el('button','tool','<span class="ti">'+ic(t[0],18)+'</span>'+t[1]);b.onclick=()=>{closeDrawer();t[2]==='note'?openNote():openTimer()};$('tools').append(b)});
+
+/* ====== riwayat ====== */
+function renderHistory(){
+  $('stChats').textContent=history.length;$('stMsgs').textContent=history.reduce((a,h)=>a+h.messages.length,0);
+  const box=$('history');box.innerHTML='';
+  const q=$('search').value.trim().toLowerCase();
+  let list=history.slice().reverse().filter(h=>!q||(h.title||'').toLowerCase().includes(q)||h.messages.some(m=>m.text.toLowerCase().includes(q)));
+  list.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  if(!list.length){box.innerHTML='<div class="small">'+(q?'Tidak ada hasil.':'Belum ada riwayat percakapan.')+'</div>';return}
+  list.forEach(h=>{
+    const r=el('div','hrow');
+    const b=el('button','historyitem'+(h.id===currentId?' active':''),(h.pinned?ic('star',13):'')+'<span style="overflow:hidden;text-overflow:ellipsis">'+esc(h.title||'Chat baru')+'</span>');b.onclick=()=>loadChat(h.id);
+    const p=el('button','mini'+(h.pinned?' on':''),ic('star',15));p.title='Sematkan';p.onclick=()=>{h.pinned=!h.pinned;saveHistory()};
+    const d=el('button','mini',ic('x',15));d.title='Hapus';d.onclick=()=>{if(confirm('Hapus chat ini?')){history=history.filter(x=>x.id!==h.id);if(currentId===h.id){currentId=null;renderWelcome()}saveHistory()}};
+    r.append(b,p,d);box.append(r)})
+}
+$('search').oninput=renderHistory;
+function loadChat(id){const h=history.find(x=>x.id===id);if(!h)return;currentId=id;chat.innerHTML='';let lastUser='';h.messages.forEach(m=>{if(m.role==='user')lastUser=m.text;addMsg(m.role,m.text,[],lastUser,true)});closeDrawer();chat.scrollTop=chat.scrollHeight;renderHistory()}
+
+/* ====== welcome ====== */
+function greet(){const h=new Date().getHours();return h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'}
+function renderWelcome(){
+  const sg=(i,t,d,p)=>'<button class="suggest" data-prompt="'+p+'"><strong><span data-i="'+i+'" data-s="17"></span>'+t+'</strong><span class="d">'+d+'</span></button>';
+  chat.innerHTML='<div class="welcome"><div class="spark" data-i="spark" data-s="40"></div><h1 class="big">Ada yang bisa kubantu?</h1><p id="greeting"></p></div><div class="suggestions">'+
+   sg('book','Pelajari sesuatu','Temukan penjelasan singkat','Bantu aku belajar sesuatu yang baru hari ini')+
+   sg('zap','Ide kreatif','Mulai dari inspirasi','Berikan 5 ide kreatif untuk konten media sosial')+
+   sg('edit','Tulis atau edit','Rapikan tulisanmu','Bantu tulis atau edit sebuah teks')+
+   sg('msg','Tanya AI','Jawaban untuk rasa ingin tahu','Jelaskan teknologi AI dengan bahasa sederhana')+'</div>';
+  hydrate(chat);refreshProfileUI();
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;send()})
+}
+
+/* ====== lampiran ====== */
+function updateChip(){const c=$('filechip');c.innerHTML=attachments.length?ic('paperclip',13)+'<span>'+esc(attachments.map(f=>f.name).join(', '))+'</span>':''}
+$('add').addEventListener('click',e=>{e.stopPropagation();$('attachmenu').classList.toggle('open')});
+document.addEventListener('click',e=>{if(!$('attachmenu').contains(e.target)&&!$('add').contains(e.target))$('attachmenu').classList.remove('open')});
+$('photo').onclick=()=>{$('attachmenu').classList.remove('open');$('photos').click()};
+$('camera').onclick=()=>{$('attachmenu').classList.remove('open');$('caminput').click()};
+$('file').onclick=()=>{$('attachmenu').classList.remove('open');$('files').click()};
+['photos','caminput','files'].forEach(id=>$(id).onchange=()=>{attachments=[...attachments,...$(id).files];$(id).value='';updateChip()});
+
+/* ====== suara: baca jawaban (TTS) ====== */
+let voices=[],speaking=false,speakBtn=null;
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+function pickVoice(){
+  if(profile.voice){const v=voices.find(x=>x.voiceURI===profile.voice);if(v)return v}
+  return voices.find(v=>/^id[-_]/i.test(v.lang)||/indonesia/i.test(v.name))||null
+}
+function speakClean(t){return t.replace(/```[\s\S]*?```/g,' contoh kode. ').replace(/[`*#_>~]/g,'').replace(/\s+/g,' ').trim()}
+function chunkText(t){const out=[];let cur='';(t.match(/[^.!?\n]+[.!?\n]*/g)||[t]).forEach(x=>{x=x.trim();if(!x)return;if(cur&&(cur+' '+x).length>160){out.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)out.push(cur);return out}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}speaking=false;if(speakBtn){speakBtn.innerHTML=ic('volume',14)+'Dengar';speakBtn=null}}
+function speak(text,btn){
+  if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance)return toast('Perangkat ini belum mendukung suara. Coba buka lewat Chrome.');
+  if(speaking&&btn&&speakBtn===btn){stopSpeak();return}
+  stopSpeak();
+  const parts=chunkText(speakClean(text));if(!parts.length)return;
+  loadVoices();const v=pickVoice();
+  speaking=true;speakBtn=btn||null;if(btn)btn.innerHTML=ic('x',14)+'Berhenti';
+  const mine=btn||null;
+  parts.forEach((p,i)=>{
+    const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'id-ID';if(v)u.voice=v;u.rate=profile.speed;u.pitch=1;
+    u.onerror=e=>{if(e&&e.error&&!/interrupted|canceled/i.test(e.error)){toast('Suara gagal diputar ('+e.error+')');if(speakBtn===mine)stopSpeak()}};
+    if(i===parts.length-1)u.onend=()=>{if(speakBtn===mine)stopSpeak()};
+    speechSynthesis.speak(u)
+  });
+  setTimeout(()=>{if(speaking&&!speechSynthesis.speaking&&!speechSynthesis.pending){toast('Suara tidak keluar. Cek volume media dan data suara (Text-to-speech) di HP.');stopSpeak()}},2500)
+}
+function voiceCtl(){
+  const s=el('select','sel');loadVoices();
+  const o0=document.createElement('option');o0.value='';o0.textContent='Otomatis';s.append(o0);
+  voices.slice().sort((a,b)=>(/^id/i.test(b.lang)?1:0)-(/^id/i.test(a.lang)?1:0)).forEach(v=>{const o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' ('+v.lang+')';s.append(o)});
+  s.value=profile.voice||'';s.onchange=()=>{profile.voice=s.value;saveProfile()};return s
+}
+
+/* ====== suara: input mikrofon (STT) ====== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const MICERR={'not-allowed':'Izin mikrofon ditolak. Aktifkan izin Mikrofon untuk aplikasi/browser ini di pengaturan HP, lalu coba lagi.','service-not-allowed':'Layanan suara tidak diizinkan di aplikasi ini. Buka lewat Chrome atau pakai ikon mikrofon di keyboard.','no-speech':'Suara tidak terdengar. Coba bicara lebih dekat ke mikrofon.','audio-capture':'Mikrofon tidak ditemukan atau sedang dipakai aplikasi lain.','network':'Input suara butuh internet. Cek koneksi lalu coba lagi.','language-not-supported':'Bahasa Indonesia belum didukung di perangkat ini.'};
+function keyboardVoiceHint(){input.focus();toast('Browser ini belum mendukung input suara. Ketuk ikon mikrofon di keyboard HP kamu.')}
+$('mic').onclick=async()=>{
+  if(rec){try{rec.stop()}catch(e){}return}
+  if(!SR)return keyboardVoiceHint();
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}
+    catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')){toast(MICERR['not-allowed']);return}}
+  }
+  stopSpeak();
+  const r=new SR();rec=r;r.lang='id-ID';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  const base=input.value?input.value.trim()+' ':'';let heard='',failed=false;
+  r.onstart=()=>{$('mic').classList.add('rec');input.placeholder='Mendengarkan...'};
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;heard=t;input.value=base+t;input.dispatchEvent(new Event('input'))};
+  r.onerror=e=>{failed=true;if(e.error!=='aborted')toast(MICERR[e.error]||('Input suara gagal ('+e.error+')'))};
+  r.onend=()=>{rec=null;$('mic').classList.remove('rec');input.placeholder='Tanya Dify AI...';if(heard&&!failed){input.focus();if(profile.voiceSend)send()}else if(!heard&&!failed)toast('Tidak ada suara yang terdengar')};
+  try{r.start()}catch(e){rec=null;toast('Mikrofon tidak bisa dimulai ('+e.message+')')}
+};
+
+/* ====== pesan ====== */
+function addMsg(role,text,files=[],promptForRegen='',isHistory=false){
+  const wrap=el('div','msg '+role);
+  const bubble=el('div','bubble');
+  if(role==='assistant'&&isHistory)bubble.innerHTML=md(text);else bubble.textContent=text;
+  files.forEach(f=>{if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=URL.createObjectURL(f);img.className='preview';bubble.append(img)}else if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;v.className='preview';bubble.append(v)}else{const n=el('div');n.textContent='File: '+f.name;bubble.append(n)}});
+  if(role==='assistant'){
+    wrap.append(el('div','avatar','D'));
+    const col=el('div','col');
+    const act=el('div','actions'+(isHistory?' ready':''));
+    const bc=el('button','',ic('copy',14)+'Salin');bc.onclick=()=>copy(bubble.innerText).then(()=>toast('Jawaban disalin'));
+    const bs=el('button','',ic('volume',14)+'Dengar');bs.onclick=()=>speak(bubble.innerText,bs);
+    const br=el('button','',ic('rotate',14)+'Ulangi');br.onclick=()=>regen(wrap,promptForRegen);
+    act.append(bc,bs,br);col.append(bubble,act);wrap.append(col);bubble._act=act;
+  }else wrap.append(bubble);
+  chat.append(wrap);chat.scrollTop=chat.scrollHeight;return bubble
+}
+function regen(wrap,prompt){
+  if(busy)return;if(wrap!==chat.lastElementChild)return toast('Hanya jawaban terakhir yang bisa diulang');if(!prompt)return;
+  const h=history.find(x=>x.id===currentId);if(!h)return;
+  if(h.messages.length&&h.messages[h.messages.length-1].role==='assistant')h.messages.pop();
+  wrap.remove();callAI(prompt,h,[])
+}
+function getText(d,depth=0){
+  if(d==null)return '';
+  if(typeof d==='string')return d;
+  if(depth>3)return JSON.stringify(d,null,2);
+  const ch=d.choices&&d.choices[0];
+  if(ch){const c=ch.message?.content||ch.text;if(typeof c==='string'&&c)return c}
+  for(const k of ['answer','response','text','message','result','reply','output','content','data']){
+    const v=d[k];
+    if(typeof v==='string'&&v.trim())return v;
+    if(v&&typeof v==='object'){const r=getText(v,depth+1);if(r&&!r.startsWith('{')&&!r.startsWith('['))return r}
+  }
+  return JSON.stringify(d,null,2)
+}
+function cleanAnswer(t){if(!profile.emoji)t=t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/[ \t]+\n/g,'\n').replace(/^[ \t]+(?=\S)/gm,m=>m);return t.trim()}
+function buildRequest(prompt,h,files){
+  const ins=[];
+  if(STYLES[profile.style])ins.push(STYLES[profile.style]);
+  if(profile.lang==='id')ins.push('Selalu jawab dalam bahasa Indonesia.');
+  if(profile.lang==='en')ins.push('Always answer in English.');
+  ins.push(profile.emoji?'Boleh memakai emoji secukupnya.':'Jangan gunakan emoji sama sekali.');
+  const parts=['['+ins.join(' ')+']'];
+  parts.push(prompt);
+  if(files.length)parts.push('\n\nLampiran: '+files.map(f=>f.name+' ('+f.type+'). File ditampilkan di chat, namun endpoint teks ini tidak menerima konten file.').join(', '));
+  return parts.join('\n')
+}
+async function fetchJSON(url,ms=40000){
+  let t;
+  const timeout=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('Waktu habis, server tidak merespons')),ms)});
+  const run=(async()=>{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const txt=await r.text();try{return JSON.parse(txt)}catch(e){return txt}})();
+  try{return await Promise.race([run,timeout])}finally{clearTimeout(t)}
+}
+async function askAPI(q,sid){
+  const url=API+'?text='+encodeURIComponent(q)+'&session='+encodeURIComponent(sid);
+  const routes=[u=>u];
+  if(profile.proxy)routes.push(u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u));
+  const names=['langsung','proxy 1','proxy 2'],errs=[];
+  for(let i=0;i<routes.length;i++){try{return await fetchJSON(routes[i](url))}catch(e){errs.push(names[i]+': '+e.message)}}
+  throw new Error(errs.join(' | '))
+}
+async function callAI(prompt,h,files){
+  busy=true;$('send').disabled=true;
+  const bubble=addMsg('assistant','Dify AI sedang berpikir...',[],prompt);bubble.classList.add('typing');
+  let answer;
+  try{const sid='dify-'+(profile.context?h.id:Date.now()+Math.random().toString(36).slice(2,6));answer=cleanAnswer(getText(await askAPI(buildRequest(prompt,h,files),sid)))}
+  catch(e){answer='Tidak bisa terhubung ke API. Cek koneksi internet, atau coba buka file ini lewat browser (Chrome). ('+e.message+')'}
+  bubble.classList.remove('typing');bubble.innerHTML=md(answer);bubble._act.classList.add('ready');
+  if(profile.autoread&&!answer.startsWith('Tidak bisa terhubung'))speak(answer,null);
+  h.messages.push({role:'assistant',text:answer});saveHistory();
+  busy=false;$('send').disabled=false;chat.scrollTop=chat.scrollHeight
+}
+async function send(){
+  if(busy)return;
+  const prompt=input.value.trim();if(!prompt&&!attachments.length)return;
+  const files=attachments.slice();attachments=[];updateChip();$('attachmenu').classList.remove('open');
+  document.querySelector('.welcome')?.remove();document.querySelector('.suggestions')?.remove();
+  const userText=prompt||'Tolong lihat lampiran ini';
+  addMsg('user',userText,files);input.value='';input.style.height='auto';
+  if(!currentId){currentId=Date.now().toString();history.push({id:currentId,title:userText.slice(0,45),messages:[]})}
+  const h=history.find(x=>x.id===currentId);h.messages.push({role:'user',text:userText});saveHistory();
+  await callAI(userText,h,files)
+}
+$('send').onclick=send;
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&profile.enter&&!isMobile){e.preventDefault();send()}};
+input.oninput=()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px'};
+
+/* ====== ekspor ====== */
+function currentText(){const h=history.find(x=>x.id===currentId);if(!h||!h.messages.length)return '';return 'Dify AI - '+h.title+'\n\n'+h.messages.map(m=>(m.role==='user'?profile.name:'Dify AI')+':\n'+m.text).join('\n\n---\n\n')}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click()}
+function exportChat(){const t=currentText();if(!t)return toast('Belum ada chat yang dibuka');download('dify-chat-'+Date.now()+'.txt',t);toast('Chat diunduh')}
+function shareChat(){const t=currentText();if(!t)return toast('Belum ada chat yang dibuka');if(navigator.share)navigator.share({title:'Chat Dify AI',text:t}).catch(()=>{});else copy(t).then(()=>toast('Chat disalin ke clipboard'))}
+
+/* ====== modal: catatan & timer ====== */
+function openModal(title,node){const b=$('modalbox');b.innerHTML='';const h=el('h3','','<span>'+title+'</span>');const x=el('button','iconbtn',ic('x',18));x.onclick=closeModal;h.append(x);b.append(h,node);$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open')}
+$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+function mkBtn(label,fn,cls){const b=el('button','menuitem '+(cls||''));b.textContent=label;b.onclick=fn;return b}
+
+function openNote(){
+  const w=el('div');const ta=el('textarea','field');ta.rows=9;ta.placeholder='Tulis catatan... tersimpan otomatis';ta.value=localStorage.getItem('dify_notes')||'';ta.oninput=()=>localStorage.setItem('dify_notes',ta.value);
+  const r=el('div','row');
+  r.append(mkBtn('Kirim ke chat',()=>{input.value=ta.value;input.dispatchEvent(new Event('input'));closeModal();input.focus()},'primary'),mkBtn('Salin',()=>copy(ta.value).then(()=>toast('Catatan disalin'))),mkBtn('Kosongkan',()=>{ta.value='';localStorage.removeItem('dify_notes')}));
+  w.append(ta,r);openModal('Catatan',w)
+}
+let tLeft=25*60,tTotal=25*60,tInt=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function beep(){if(!profile.vib)return;try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start(c.currentTime+d);o.stop(c.currentTime+d+.15)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
+function openTimer(){
+  const w=el('div');const disp=el('div','timer',fmt(tLeft));
+  const go=mkBtn(tInt?'Jeda':'Mulai',()=>{if(tInt){clearInterval(tInt);tInt=null;go.textContent='Mulai'}else{go.textContent='Jeda';tInt=setInterval(()=>{tLeft--;disp.textContent=fmt(tLeft);if(tLeft<=0){clearInterval(tInt);tInt=null;tLeft=tTotal;disp.textContent=fmt(tLeft);go.textContent='Mulai';beep();toast('Waktu habis!')}},1000)}},'primary');
+  const set=m=>()=>{clearInterval(tInt);tInt=null;tTotal=tLeft=m*60;disp.textContent=fmt(tLeft);go.textContent='Mulai'};
+  const r=el('div','row');r.append(mkBtn('25 mnt',set(25)),mkBtn('15 mnt',set(15)),mkBtn('5 mnt',set(5)));
+  const r2=el('div','row');r2.append(go,mkBtn('Reset',()=>set(tTotal/60)()));
+  const p=el('p','small');p.style.textAlign='center';p.textContent='Teknik Pomodoro: fokus 25 menit, istirahat 5 menit.';
+  w.append(disp,r,r2,p);openModal('Timer fokus',w);
+  if(tInt){const mirror=setInterval(()=>{if(!$('modal').classList.contains('open')||!tInt){clearInterval(mirror);return}disp.textContent=fmt(tLeft)},500)}
+}
+
+/* ====== SHEET: Pengaturan & Tentang ====== */
+let sheetView=null,sheetFrom=null;
+function openSheet(v,from){sheetView=v;sheetFrom=from||null;$('sheet').classList.add('open');renderSheet()}
+function closeSheet(){$('sheet').classList.remove('open');sheetView=null}
+$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
+
+function setRow(icon,title,desc,ctrl,click,cls){
+  const r=el('div','set'+(click?' tap':'')+(cls?' '+cls:''));
+  r.append(el('div','ico',ic(icon,18)));
+  r.append(el('div','txt','<b>'+title+'</b>'+(desc?'<small>'+desc+'</small>':'')));
+  if(ctrl)r.append(ctrl);
+  if(click){r.onclick=click;if(!ctrl){const c=el('span','',ic('right',18));c.style.color='var(--muted)';r.append(c)}}
+  return r
+}
+function toggleCtl(key,after){const i=document.createElement('input');i.type='checkbox';i.className='sw';i.checked=!!profile[key];i.onchange=()=>{profile[key]=i.checked;saveProfile();after&&after()};return i}
+function selectCtl(key,opts,after){const s=el('select','sel');opts.forEach(o=>{const op=document.createElement('option');op.value=o[0];op.textContent=o[1];s.append(op)});s.value=profile[key];s.onchange=()=>{profile[key]=s.value;saveProfile();after&&after()};return s}
+function sliderRow(icon,title,key,min,max,step,fmtv,after){
+  const val=el('span','val',fmtv(profile[key]));const r=setRow(icon,title,'',val);
+  const i=document.createElement('input');i.type='range';i.className='full';i.min=min;i.max=max;i.step=step;i.value=profile[key];
+  i.oninput=()=>{profile[key]=+i.value;val.textContent=fmtv(profile[key]);saveProfile();after&&after()};r.append(i);return r
+}
+const card=(...rows)=>{const c=el('div','card');c.append(...rows);return c};
+const sec=t=>el('div','sec',t);
+
+function renderSheet(){
+  const box=$('sheetbox');box.innerHTML='';
+  const about=sheetView==='about',cl=sheetView==='changelog',sub=about||cl;
+  box.className='sheetbox'+(sub?' about':'');
+  const head=el('div',about?'shead ab':cl?'shead cl':'shead');
+  const goBack=()=>sub&&sheetFrom?openSheet(sheetFrom):closeSheet();
+  const body=el('div','sbody');
+  if(cl){
+    const back=el('button','backpill',ic('left',20)+'Kembali');back.onclick=goBack;
+    const hist=el('button','iconbtn',ic('history',20));hist.title='Ciutkan / buka semua';
+    let allClosed=false;hist.onclick=()=>{allClosed=!allClosed;box.querySelectorAll('.vcard').forEach((c,i)=>{if(i>0)c.classList.toggle('closed',allClosed)})};
+    head.append(back,el('div','ttl','<b>Riwayat Update</b><span>Daftar Perubahan Versi</span>'),hist);
+    buildChangelog(body);
+  }else if(about){
+    const back=el('button','iconbtn',ic('left',20));back.onclick=goBack;
+    const more=el('button','iconbtn',ic('dots',20));more.title='Salin info versi';more.onclick=()=>copy(APP.name+' v'+APP.version+' '+APP.channel+' - build '+APP.build).then(()=>toast('Info versi disalin'));
+    head.append(back,el('div','ttl','<b>Tentang Aplikasi</b><span>Detail Aplikasi</span>'),more);
+    buildAbout(body);
+  }else{
+    const back=el('button','iconbtn',ic('x',20));back.onclick=closeSheet;
+    head.append(back,el('div','stitle','Pengaturan'),el('div','badge','v'+APP.version));
+    buildSettings(body);
+  }
+  box.append(head,body);
+}
+
+function buildChangelog(b){
+  const logo='<svg width="40" height="40" viewBox="0 0 100 100"><path d="M26 16h24c26 0 44 14 44 34S76 84 50 84H26z" fill="#fff"/><path d="M26 50c14 0 22-8 26-22 6 16 16 22 30 22-14 0-24 6-30 22-4-14-12-22-26-22z" fill="#6d5cf0" opacity=".9" transform="translate(-2 0) scale(.9) translate(6 6)"/></svg>';
+  const cur=APP.log[0];
+  const ah=el('div','gcard apphead');
+  ah.innerHTML='<div class="aicon">'+logo+'</div><div style="min-width:0"><h4>'+esc(APP.name)+'</h4><div class="sub">Versi Aplikasi</div><span class="mini-pill"><i></i>Versi Terbaru '+esc(cur.v)+'</span></div><div class="vcount">'+ic('layers',26)+'<div><b>'+APP.log.length+' Versi</b><small>Tersedia</small></div></div>';
+  b.append(ah);
+  const kind={n:'spark',b:'bug',p:'gauge'};
+  const tl=el('div','tl');
+  APP.log.forEach((r,i)=>{
+    const latest=i===0;
+    const item=el('div','tli');
+    item.append(el('div','node'+(latest?' cur':''),latest?ic('check',24):esc(r.v)));
+    const card=el('div','gcard vcard');
+    const rows=r.items.map(x=>'<div class="chg '+x[0]+'"><div class="ct">'+ic(kind[x[0]],20)+'</div><div><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div></div>').join('');
+    const top=latest
+      ?'<div class="vtop"><span class="vbig">'+esc(r.v)+'</span><div class="vmeta"><div class="vrow"><span class="badge-ok">'+ic('shield',15)+esc(r.tag||'Stabil')+'</span><span class="newtag">'+ic('spark',13)+'Terbaru</span></div><div class="vdate">'+ic('calendar',16)+esc(r.date)+'</div></div></div>'
+      :'<div class="vtop"><span class="vchip">'+esc(r.v)+'</span><div class="vdate" style="margin:0;flex:1">'+ic('calendar',16)+esc(r.date)+'</div><button class="vchev" aria-label="Buka atau tutup">'+ic('chev',18)+'</button></div>';
+    card.innerHTML=top+'<div class="vbody">'+(latest?'<div class="vlead">Perubahan pada versi ini:</div>':'')+rows+'</div>'+(latest?'<div class="vfoot"><span>'+ic('download',14)+'Berkas tunggal (HTML)</span><span>Dify AI Team</span></div>':'');
+    if(!latest)card.querySelector('.vchev').onclick=()=>card.classList.toggle('closed');
+    item.append(card);tl.append(item)
+  });
+  b.append(tl);
+  const now=new Date();
+  b.append(el('div','uptodate','<b>'+ic('heart',18)+'Anda menggunakan versi terbaru</b><small>Terakhir diperiksa '+now.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' \u2022 '+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':')+'</small>'));
+}
+
+function buildSettings(b){
+  /* Profil */
+  const nameIn=el('input','field full');nameIn.value=profile.name;nameIn.maxLength=30;nameIn.placeholder='Masukkan nama';
+  nameIn.oninput=()=>{profile.name=nameIn.value.trim()||'Pengguna';saveProfile();refreshProfileUI()};
+  const sw=el('div','swatches full');
+  ['#8aa9ff','#a78bfa','#f472b6','#34d399','#fbbf24','#fb7185'].forEach(c=>{const s=el('button','swatch'+(profile.color===c?' active':''));s.style.background=c;s.onclick=()=>{profile.color=c;saveProfile();applyAccent();sw.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===s))};sw.append(s)});
+  const r1=setRow('user','Nama profil','Dipakai untuk sapaan'),r2=setRow('drop','Warna aksen','Warna tombol dan sorotan');
+  r1.append(nameIn);r2.append(sw);
+  b.append(sec('Profil'),card(r1,r2));
+
+  /* Tampilan */
+  b.append(sec('Tampilan'),card(
+    setRow('sun','Tema','Gelap, terang, atau ikuti sistem',selectCtl('theme',[['dark','Gelap'],['light','Terang'],['system','Sistem']],()=>setTheme(profile.theme))),
+    sliderRow('type','Ukuran teks','font',13,20,1,v=>v+' px',applyFont),
+    setRow('film','Animasi','Splash screen dan transisi',toggleCtl('anim',applyAnim)),
+    setRow('heart','Tampilkan emoji','Emoji di sapaan dan jawaban AI. Mati secara bawaan',toggleCtl('emoji',refreshProfileUI))
+  ));
+
+  /* Chat */
+  b.append(sec('Chat'),card(
+    setRow('msg','Gaya jawaban','Karakter jawaban AI',selectCtl('style',[['normal','Normal'],['santai','Santai'],['formal','Formal'],['ringkas','Singkat'],['guru','Guru']])),
+    setRow('globe','Bahasa jawaban','Bahasa yang dipakai AI',selectCtl('lang',[['auto','Otomatis'],['id','Indonesia'],['en','English']])),
+    setRow('rotate','Ingat konteks','Satu chat = satu sesi, AI ingat obrolan sebelumnya',toggleCtl('context')),
+    setRow('shield','Koneksi cadangan','Kalau gagal tersambung langsung, coba lewat proxy CORS pihak ketiga',toggleCtl('proxy')),
+    setRow('up','Enter untuk kirim','Khusus keyboard fisik, Shift+Enter baris baru',toggleCtl('enter'))
+  ));
+
+  /* Suara */
+  b.append(sec('Suara & notifikasi'),card(
+    setRow('volume','Suara pembaca','Pilih suara untuk tombol Dengar',voiceCtl()),
+    sliderRow('volume','Kecepatan baca jawaban','speed',.6,1.5,.1,v=>(+v).toFixed(1)+'x'),
+    setRow('volume','Baca jawaban otomatis','Jawaban AI langsung dibacakan',toggleCtl('autoread')),
+    setRow('mic','Kirim otomatis setelah bicara','Pesan langsung terkirim saat selesai bicara',toggleCtl('voiceSend')),
+    setRow('volume','Tes suara','Putar contoh kalimat',null,()=>speak('Halo, ini suara Dify AI. Suara berfungsi dengan baik.',null)),
+    setRow('bell','Bunyi & getar timer','Saat timer fokus selesai',toggleCtl('vib'))
+  ));
+
+  /* Data */
+  const kb=((JSON.stringify(history).length+(localStorage.getItem('dify_notes')||'').length)/1024).toFixed(1)+' KB';
+  b.append(sec('Data & privasi'),card(
+    setRow('db','Penyimpanan lokal','Riwayat dan catatan tersimpan di perangkat ini',el('span','val',kb)),
+    setRow('download','Unduh chat ini','Format teks (.txt)',null,()=>exportChat()),
+    setRow('download','Unduh semua riwayat','Cadangan format JSON',null,()=>{if(!history.length)return toast('Belum ada riwayat');download('dify-riwayat-'+Date.now()+'.json',JSON.stringify(history,null,2),'application/json');toast('Riwayat diunduh')}),
+    setRow('share','Bagikan chat ini','Kirim atau salin isi chat',null,()=>shareChat()),
+    setRow('trash','Hapus semua riwayat','Tidak bisa dibatalkan',null,()=>{if(confirm('Hapus semua riwayat chat?')){history=[];saveHistory();currentId=null;renderWelcome();renderSheet();toast('Riwayat dihapus')}},'danger'),
+    setRow('rotate','Reset pengaturan','Kembalikan profil, tema, dan opsi ke awal',null,()=>{if(confirm('Reset semua pengaturan?')){localStorage.removeItem('dify_profile');location.reload()}},'danger')
+  ));
+
+  /* Tentang */
+  b.append(sec('Lainnya'),card(setRow('history','Riwayat update','Daftar perubahan tiap versi',null,()=>openSheet('changelog','settings')),setRow('info','Tentang Dify AI','Versi '+APP.version+' '+APP.channel,null,()=>openSheet('about','settings'))));
+  b.append(el('div','foot','Dify AI v'+APP.version+' · pengaturan tersimpan otomatis'));
+}
+
+function buildAbout(b){
+  const logo='<svg width="58" height="58" viewBox="0 0 100 100"><path d="M26 16h24c26 0 44 14 44 34S76 84 50 84H26z" fill="#fff"/><path d="M26 50c14 0 22-8 26-22 6 16 16 22 30 22-14 0-24 6-30 22-4-14-12-22-26-22z" fill="#6d5cf0" opacity=".9" transform="translate(-2 0) scale(.9) translate(6 6)"/></svg>';
+  const top=el('div','gcard aboutcard');
+  top.innerHTML='<div class="aiconwrap"><div class="aicon">'+logo+'</div></div><div class="aname">'+esc(APP.name)+'</div><div class="vpill"><i></i>Versi '+esc(APP.version)+' '+esc(APP.channel)+'</div><p class="adesc">'+esc(APP.desc)+'</p>';
+  b.append(top);
+
+  const fc=el('div','gcard');
+  fc.innerHTML='<div class="fhead"><span class="ft-ico">'+ic('spark',18)+'</span>Fitur-Fitur</div><div class="fgrid">'+
+    APP.features.map(f=>'<div class="ft"><div class="tile '+f[1]+'">'+ic(f[0],24)+'</div><div><b>'+esc(f[2])+'</b><small>'+esc(f[3])+'</small></div></div>').join('')+'</div>';
+  b.append(fc);
+
+  const row=(icon,label,val)=>'<div class="irow"><span class="ii">'+ic(icon,18)+'</span><span class="il">'+label+'</span><span class="iv">'+esc(val)+'</span></div>';
+  const ic2=el('div','gcard irows');
+  ic2.innerHTML=row('user','Dibuat oleh',APP.dev)+row('cpu','Mesin AI',APP.engine)+row('calendar','Tanggal Build',APP.build)+row('phone','Platform',APP.platform);
+  b.append(ic2);
+  b.append(card(setRow('history','Riwayat update','Lihat perubahan tiap versi',null,()=>openSheet('changelog','about'))));
+
+  b.append(el('div','afoot',esc(APP.name)+' \u00A9 2026 \u2014 Dibuat dengan '+ic('heart',14)+' untuk pengalaman AI yang lebih baik'));
+}
+
+/* ====== tombol back / escape ====== */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('modal').classList.contains('open'))closeModal();else if(sheetView)(sheetView!=='settings'&&sheetFrom)?openSheet(sheetFrom):closeSheet();else{closeDD();closeDrawer()}});
+
+/* ====== init ====== */
+renderWelcome();applyAll();renderHistory();
+</script></body></html>
